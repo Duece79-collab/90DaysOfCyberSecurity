@@ -44,6 +44,7 @@
 - Cyber Talents: https://cybertalents.com
 - Hack the Box: https://hackthebox.com
 - Vulnhub: https://vulnhub.com
+- Zero-trust Kali/Metasploit sandbox (local lab, network-isolated): [zero-trust-sandbox/](zero-trust-sandbox/README.md)
 
 ## WordPress Portfolio Creation
 - BowTiedCyber's guide to creating a cyber portfolio: https://bowtiedcyber.substack.com/p/how-to-make-a-killer-cyber-portfolio

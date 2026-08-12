@@ -1,0 +1,55 @@
+# Zero-trust Kali/Metasploit sandbox
+#
+# Network layout:
+#   - mgmt-net  (10.10.10.0/24): host-only, host <-> bastion only
+#   - zt-test-net (10.20.20.0/24): VirtualBox internal network, no route to
+#     host or internet. bastion, kali, and target all sit on it so they can
+#     talk to each other but nothing outside the lab can reach in (or out).
+#
+# Access pattern: `vagrant ssh bastion`, then hop to kali/target over
+# zt-test-net. Don't SSH to kali/target directly from the host.
+
+Vagrant.configure("2") do |config|
+  config.vm.define "bastion" do |bastion|
+    bastion.vm.box = "debian/bookworm64"
+    bastion.vm.hostname = "zt-bastion"
+    bastion.vm.network "private_network", ip: "10.10.10.10"
+    bastion.vm.network "private_network", ip: "10.20.20.10", virtualbox__intnet: "zt-test-net"
+    bastion.vm.provider "virtualbox" do |vb|
+      vb.name = "zt-bastion"
+      vb.memory = 512
+      vb.cpus = 1
+    end
+    bastion.vm.provision "shell", path: "provisioning/bastion.sh"
+  end
+
+  config.vm.define "kali" do |kali|
+    kali.vm.box = "kalilinux/rolling"
+    kali.vm.hostname = "zt-kali"
+    kali.vm.network "private_network", ip: "10.20.20.20", virtualbox__intnet: "zt-test-net"
+    kali.vm.provider "virtualbox" do |vb|
+      vb.name = "zt-kali"
+      vb.memory = 4096
+      vb.cpus = 2
+      vb.gui = false
+    end
+    # Shared key so the bastion can hop in via forwarded ssh-agent (see
+    # README: "Generate the lab key" — must exist before `vagrant up`).
+    kali.vm.provision "file", source: "lab_key.pub", destination: "/tmp/lab_key.pub"
+    kali.vm.provision "shell", path: "provisioning/kali.sh"
+  end
+
+  # Not auto-started: bring it up explicitly once you know what vulnerable
+  # app(s) you want to run (see provisioning/target.sh).
+  config.vm.define "target", autostart: false do |target|
+    target.vm.box = "debian/bookworm64"
+    target.vm.hostname = "zt-target"
+    target.vm.network "private_network", ip: "10.20.20.30", virtualbox__intnet: "zt-test-net"
+    target.vm.provider "virtualbox" do |vb|
+      vb.name = "zt-target"
+      vb.memory = 1024
+      vb.cpus = 1
+    end
+    target.vm.provision "shell", path: "provisioning/target.sh"
+  end
+end

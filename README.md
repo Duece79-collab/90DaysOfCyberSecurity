@@ -64,6 +64,7 @@
 
 - Try to hack the challenges on Hack the Box: https://hackthebox.com
 - Practice on vulnerable machines on Vulnhub: https://vulnhub.com
+- Build a local, isolated lab to run Kali/Metasploit against your own vulnerable targets: [zero-trust-sandbox/](zero-trust-sandbox/README.md)
 ### Youtube:
 - Ethical Hacking Part 1: https://www.youtube.com/watch?v=3FNYvj2U0HM&ab_channel=TheCyberMentor
 - Ethical Hacking Part 2: https://www.youtube.com/watch?v=sH4JCwjybGs&ab_channel=TheCyberMentor

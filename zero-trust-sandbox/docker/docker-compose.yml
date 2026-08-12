@@ -1,0 +1,49 @@
+services:
+  kali:
+    build:
+      context: .
+      dockerfile: Dockerfile.kali
+    container_name: zt-kali
+    hostname: kali
+    networks:
+      zt-test-net:
+        ipv4_address: 10.20.20.20
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    stdin_open: true
+    tty: true
+    depends_on:
+      - target-dvwa
+      - target-juiceshop
+
+  target-dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    container_name: zt-target-dvwa
+    hostname: target-dvwa
+    networks:
+      zt-test-net:
+        ipv4_address: 10.20.20.30
+    security_opt:
+      - no-new-privileges:true
+
+  target-juiceshop:
+    image: bkimminich/juice-shop:latest
+    container_name: zt-target-juiceshop
+    hostname: target-juiceshop
+    read_only: true
+    networks:
+      zt-test-net:
+        ipv4_address: 10.20.20.31
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  zt-test-net:
+    driver: bridge
+    internal: true   # zero trust: no route to the internet or your host LAN
+    ipam:
+      config:
+        - subnet: 10.20.20.0/24
